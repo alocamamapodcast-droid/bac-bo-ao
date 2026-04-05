@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Bac Bo Bot Avançado</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
+
+body{
+background:#020617;
+color:#fff;
+}
+
+/* LOGIN */
+#login{
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.box{
+background:#0f172a;
+padding:30px;
+border-radius:12px;
+width:320px;
+text-align:center;
+}
+
+.box img{
+width:100%;
+border-radius:10px;
+margin-bottom:10px;
+}
+
+input{
+width:100%;
+padding:12px;
+margin:10px 0;
+border:none;
+border-radius:8px;
+}
+
+button{
+padding:12px;
+width:100%;
+border:none;
+border-radius:8px;
+background:#22c55e;
+color:white;
+cursor:pointer;
+}
+
+#dashboard{display:none;padding:20px;}
+
+.cards{display:flex;gap:15px;margin-top:20px;}
+
+.card{
+background:#0f172a;
+padding:10px;
+border-radius:10px;
+width:180px;
+cursor:pointer;
+transition:0.3s;
+text-align:center;
+}
+
+.card:hover{transform:scale(1.05);background:#1e293b;}
+
+.card img{width:100%;border-radius:10px;}
+
+.result{
+margin-top:20px;
+padding:15px;
+background:#0f172a;
+border-radius:10px;
+}
+
+.history{
+margin-top:20px;
+background:#0f172a;
+padding:10px;
+border-radius:10px;
+max-height:200px;
+overflow:auto;
+}
+
+.win{color:#22c55e;}
+.loss{color:red;}
+
+.top{
+display:flex;
+justify-content:space-between;
+margin-bottom:20px;
+}
+
+.logout{
+background:red;
+padding:6px 10px;
+border-radius:6px;
+cursor:pointer;
+}
+</style>
+
+</head>
+
+<body>
+
+<div id="login">
+<div class="box">
+
+<img src="https://image2url.com/r2/default/images/1775379070262-8d88d39c-0020-4f93-86f9-092edce0ab99.jpg">
+
+<h2>Login</h2>
+
+<input id="user" placeholder="Usuário">
+<input id="pass" type="password" placeholder="Senha">
+
+<button onclick="login()">Entrar</button>
+
+<p id="erro" style="color:red;"></p>
+
+</div>
+</div>
+
+<div id="dashboard">
+
+<div class="top">
+<h2>Bot Bac Bo Avançado</h2>
+<div class="logout" onclick="logout()">Sair</div>
+</div>
+
+<h3>Seleciona Casa</h3>
+
+<div class="cards">
+
+<div class="card" onclick="setCasa('ElephantBet')">
+<img src="https://image2url.com/r2/default/images/1775234618237-e45ec34d-f7f4-4eff-b86c-8ad93cd01222.png">
+<p>ElephantBet</p>
+</div>
+
+<div class="card" onclick="setCasa('BantuBet')">
+<img src="https://image2url.com/r2/default/images/1775234690321-224aeb6f-bb2b-40bc-8707-ed21732088ad.png">
+<p>BantuBet</p>
+</div>
+
+<div class="card" onclick="setCasa('PremierBet')">
+<img src="https://image2url.com/r2/default/images/1775234785271-48c4259a-e4fb-4d87-b296-0406fe8b3fe5.png">
+<p>PremierBet</p>
+</div>
+
+</div>
+
+<button onclick="analisar()">GERAR SINAL</button>
+
+<div class="result" id="resultado"></div>
+
+<div class="history" id="historico"></div>
+
+</div>
+
+<script>
+
+let casa="";
+let historico=[];
+let ultimaEntrada=null;
+let perdas=0;
+
+/* LOGIN */
+function login(){
+let u=document.getElementById("user").value;
+let p=document.getElementById("pass").value;
+
+if(u==="esmaeltrader" && p==="Vadinho92"){
+localStorage.setItem("logado","1");
+show();
+}else{
+document.getElementById("erro").innerText="Erro!";
+}
+}
+
+function logout(){
+localStorage.clear();
+location.reload();
+}
+
+function show(){
+document.getElementById("login").style.display="none";
+document.getElementById("dashboard").style.display="block";
+}
+
+if(localStorage.getItem("logado")) show();
+
+/* CASA */
+function setCasa(c){
+casa=c;
+alert("Casa: "+c);
+}
+
+/* LOGICA BOT */
+function analisar(){
+
+if(!casa){alert("Escolhe casa");return;}
+
+let escolha;
+
+if(perdas>=2){
+escolha = ultimaEntrada==="PLAYER" ? "BANKER":"PLAYER";
+}else{
+escolha = Math.random()>0.5 ? "PLAYER":"BANKER";
+}
+
+let gale1=escolha;
+let gale2=escolha;
+let gale3=escolha;
+
+/* SIMULA RESULTADO */
+let win = Math.random()>0.4;
+
+if(win){
+perdas=0;
+}else{
+perdas++;
+}
+
+ultimaEntrada=escolha;
+
+let status = win ? "WIN ✅":"LOSS ❌";
+
+addHistorico(status);
+
+document.getElementById("resultado").innerHTML=`
+<h3>SINAL</h3>
+<p>Casa: ${casa}</p>
+<p>Entrada: ${escolha}</p>
+<p>G1: ${gale1}</p>
+<p>G2: ${gale2}</p>
+<p>G3: ${gale3}</p>
+<p>Proteger EMPATE</p>
+<p>${status}</p>
+`;
+
+}
+
+/* HISTORICO */
+function addHistorico(txt){
+historico.unshift(txt);
+
+let html="";
+historico.slice(0,20).forEach(h=>{
+html+=`<p class="${h.includes('WIN')?'win':'loss'}">${h}</p>`;
+});
+
+document.getElementById("historico").innerHTML=html;
+}
+
+</script>
+
+</body>
+</html>
